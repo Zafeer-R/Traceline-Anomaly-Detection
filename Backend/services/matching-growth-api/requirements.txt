@@ -1,0 +1,6 @@
+fastapi
+mangum
+uvicorn
+pandas
+numpy
+python-multipart

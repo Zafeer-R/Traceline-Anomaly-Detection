@@ -1,0 +1,8 @@
+fastapi
+mangum
+uvicorn
+pandas
+openpyxl
+python-multipart
+scikit-learn
+joblib

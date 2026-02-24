@@ -1,0 +1,26 @@
+version = 0.1
+
+[default]
+[default.build]
+cached = true
+parallel = true
+
+[default.deploy]
+stack_name = "tidalhack-services"
+resolve_s3 = true
+s3_prefix = "tidalhack-services"
+region = "us-east-1"
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+resolve_image_repos = true
+
+[default.deploy.parameters]
+stack_name = "tidalBackend"
+resolve_s3 = true
+s3_prefix = "tidalBackend"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+image_repositories = ["AnomalyMatchingFunction=150278104193.dkr.ecr.us-east-1.amazonaws.com/tidalbackend0070053d/anomalymatchingfunction3e0edd70repo", "FileConverterFunction=150278104193.dkr.ecr.us-east-1.amazonaws.com/tidalbackend0070053d/fileconverterfunction3d2c4909repo"]
+
+[default.global.parameters]
+region = "us-east-1"

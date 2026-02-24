@@ -1,0 +1,87 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: TidalHack - TidalBackend single API with routed Lambdas
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 2048
+    Architectures:
+      - x86_64
+
+Resources:
+  TidalBackendApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Name: tidalBackend
+      StageName: prod
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - "*"
+
+  AnomalyMatchingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Environment:
+        Variables:
+          API_GATEWAY_BASE_PATH: /prod
+      Events:
+        AnomalyMatchingHealth:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref TidalBackendApi
+            Path: /health
+            Method: GET
+        AnomalyMatchingMatch:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref TidalBackendApi
+            Path: /match
+            Method: POST
+        AnomalyMatchingPredict:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref TidalBackendApi
+            Path: /predict
+            Method: POST
+    Metadata:
+      DockerContext: ../../services/anomaly-matching-api
+      Dockerfile: Dockerfile
+      DockerTag: latest
+
+  FileConverterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Environment:
+        Variables:
+          API_GATEWAY_BASE_PATH: /prod
+      Events:
+        FileConverterConvert:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref TidalBackendApi
+            Path: /convert
+            Method: POST
+        FileConverterPredictGrowth:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref TidalBackendApi
+            Path: /predict/growth
+            Method: POST
+    Metadata:
+      DockerContext: ../../services/file-converter-api
+      Dockerfile: Dockerfile
+      DockerTag: latest
+
+Outputs:
+  TidalBackendApiUrl:
+    Description: TidalBackend API base URL
+    Value: !Sub "https://${TidalBackendApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
